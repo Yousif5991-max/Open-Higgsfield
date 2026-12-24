@@ -13,6 +13,12 @@ from pathlib import Path
 from typing import Optional
 from urllib.parse import urlparse
 
+# Published hosting sets NODE_ENV=production and loses files written next to the code on restart.
+# Bind every interface there, and keep the library in a writable folder unless DATA_DIR is set.
+if os.environ.get("NODE_ENV") == "production":
+    os.environ.setdefault("HOST", "0.0.0.0")
+    os.environ.setdefault("DATA_DIR", "/tmp/open-higgsfield")
+
 from fastapi import FastAPI, Form, Request, UploadFile
 from fastapi.responses import FileResponse, JSONResponse, RedirectResponse
 from starlette.concurrency import run_in_threadpool
@@ -76,7 +82,8 @@ async def lifespan(_: FastAPI):
 
 
 app = FastAPI(title="Open Higgsfield", lifespan=lifespan, docs_url=None, redoc_url=None, openapi_url=None)
-COOKIE = {"max_age": YEAR, "httponly": True, "samesite": "strict", "secure": hosted.HOSTED,
+COOKIE = {"max_age": YEAR, "httponly": True, "samesite": "strict",
+          "secure": hosted.HOSTED or os.environ.get("NODE_ENV") == "production",
           "path": hosted.BASE or "/"}
 
 
@@ -93,7 +100,12 @@ async def guard(request: Request, call_next):
     if LOOPBACK and not re.fullmatch(r"(127\.0\.0\.1|localhost|\[::1\])(:\d+)?", host):
         return error(403, "Forbidden host")
     origin = request.headers.get("origin")
-    if request.method not in ("GET", "HEAD") and origin and urlparse(origin).netloc != host:
+    # Published apps sit behind a proxy: Host is the provider address, Origin is the public URL.
+    allowed_hosts = {host}
+    forwarded = request.headers.get("x-forwarded-host")
+    if forwarded:
+        allowed_hosts.add(forwarded.split(",")[0].strip())
+    if request.method not in ("GET", "HEAD") and origin and urlparse(origin).netloc not in allowed_hosts:
         return error(403, "Cross-origin request refused")
     if hosted.HOSTED:
         # whose library this is; a visitor without a key sees an empty one and cannot save anything
