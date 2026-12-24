@@ -1,8 +1,8 @@
 var ST = {
-  kind: "video",
-  mode: "text_to_video",
-  subtab: "text_to_video",
-  subtabModes: [ "text_to_video" ],
+  kind: "image",
+  mode: "text_to_image",
+  subtab: "text_to_image",
+  subtabModes: [ "text_to_image" ],
   catalogs: {},
   refs: [],
   endRef: null,
@@ -26,7 +26,7 @@ var ST = {
   assetsVoicesPage: 0
 };
 
-var ST_PREFS_KEY = "llmr-studio-prefs" + (location.pathname.indexOf("/studio/nsfw") === 0 ? "-nsfw" : "");
+var ST_PREFS_KEY = "llmr-studio-prefs-nsfw";
 
 function stLoadPrefs() {
   try {
@@ -265,7 +265,7 @@ var SUBTABS = {
   } ]
 };
 
-if (location.pathname.indexOf("/studio/nsfw") === 0) SUBTABS.image = SUBTABS.image.filter(function(s) {
+SUBTABS.image = SUBTABS.image.filter(function(s) {
   return s.id !== "face_swap" && s.id !== "ai_influencer";
 });
 
@@ -463,8 +463,13 @@ function _setKindNavActive(kind) {
   if (window.llmrNavKind) llmrNavKind(kind);
   var active = kind === "image" ? "kindImage" : kind === "video" ? "kindVideo" : kind === "voicestudio" ? "kindAudio" : null;
   document.getElementById("studioKindNav").style.display = active ? "" : "none";
-  [ "kindImage", "kindVideo", "kindAudio" ].forEach(function(id) {
-    document.getElementById(id).className = id === active ? "active" : "";
+  [ "kindImage", "kindI2v", "kindVideo", "kindAudio" ].forEach(function(id) {
+    var el = document.getElementById(id);
+    if (!el) return;
+    var on = id === active;
+    if (id === "kindI2v") on = kind === "video" && ST.subtab === "image_to_video";
+    if (id === "kindVideo" && ST.subtab === "image_to_video") on = false;
+    el.className = on ? "active" : "";
   });
 }
 
@@ -1112,8 +1117,7 @@ function loadCatalog(kind, cb) {
     cb();
     return;
   }
-  var nsfwQS = location.pathname.indexOf("/studio/nsfw") === 0 ? "&nsfw=1" : "";
-  fetch("/studio/api/catalog?local=1&kind=" + kind + nsfwQS).then(function(r) {
+  fetch("/studio/api/catalog?local=1&kind=" + kind + "&nsfw=1").then(function(r) {
     return r.json();
   }).then(function(d) {
     ST.catalogs[kind] = d.models || [];
@@ -1670,7 +1674,8 @@ function stAddRefEntry(url, kind, label, filename) {
   var box = document.getElementById("stRefs");
   var el = document.createElement("div");
   el.className = "studio-ref" + (kind === "audio" ? " audio" : "");
-  var media = kind === "video" ? '<video src="' + url + '" muted></video>' : kind === "audio" ? '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>' + (filename ? '<div class="nm" title="' + escapeHtml(filename) + '">' + escapeHtml(filename) + "</div>" : "") : '<img src="' + url + '"/>';
+  var safe = safeMediaUrl(url);
+  var media = kind === "video" ? '<video src="' + safe + '" muted></video>' : kind === "audio" ? '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>' + (filename ? '<div class="nm" title="' + escapeHtml(filename) + '">' + escapeHtml(filename) + "</div>" : "") : '<img src="' + safe + '"/>';
   el.innerHTML = media + (label ? '<div class="el-src-badge" title="' + "From Element: {name}".replace("{name}", escapeHtml(label)) + '">@' + escapeHtml(label) + "</div>" : "") + '<div class="ref-idx"></div><div class="ref-busy"><div class="spin"></div></div><div class="rm">×</div>';
   ref.el = el;
   var vid = el.querySelector("video");
@@ -2396,7 +2401,7 @@ function stAddEndRefEntry(url) {
   var box = document.getElementById("stRefs");
   var el = document.createElement("div");
   el.className = "studio-ref studio-end-ref";
-  el.innerHTML = '<img src="' + url + '"/><div class="ref-idx">End frame</div><div class="rm">×</div>';
+  el.innerHTML = '<img src="' + safeMediaUrl(url) + '"/><div class="ref-idx">End frame</div><div class="rm">×</div>';
   el.querySelector(".rm").onclick = function() {
     ST.endRef = null;
     el.remove();

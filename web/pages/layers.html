@@ -7,7 +7,16 @@
     document.documentElement.setAttribute("data-theme", "dark");
   }
 })();
-</script><script src="/js/i18n.js"></script><style>:root{
+</script><script src="/js/i18n.js"></script><style>
+.nsfw-presets{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;padding:8px 12px 0}
+.ly-ed > .nsfw-presets{position:absolute;left:50%;bottom:98px;transform:translateX(-50%);z-index:20;width:min(640px,calc(100% - 360px));padding:0}
+.nsfw-presets .st-chip{display:inline-flex;align-items:center;height:32px;padding:0 12px;border:0;border-radius:999px;background:#212127;color:#f4f4f5;font:inherit;font-size:13px;cursor:pointer}
+.nsfw-age{position:fixed;inset:0;z-index:10000;display:flex;align-items:center;justify-content:center;background:rgba(8,8,10,.88);padding:24px;pointer-events:auto}
+.nsfw-age-card{max-width:420px;background:#141417;color:#f4f4f5;border:1px solid #26262c;border-radius:16px;padding:22px;font-family:Inter,sans-serif}
+.nsfw-age-card h2{margin:0 0 8px;font-size:20px}
+.nsfw-age-card p{margin:0 0 16px;color:#a1a1aa;line-height:1.45}
+.nsfw-age-card button{height:40px;padding:0 16px;border:0;border-radius:10px;background:#e0245e;color:#fff;font:inherit;font-weight:600;cursor:pointer}
+</style><style>:root{
   --bg:#0a0a0c; --bg-grad:#0d0d12;
   --surface:#141417; --surface-2:#1a1a1f; --surface-3:#212127;
   --border:#26262c; --border-2:#303038; --border-subtle:#1c1c21;
@@ -1409,7 +1418,7 @@ function lySwitch(id) {
 function lyRenderStrip() {
   var h = L.strip.map(function(e) {
     var t = e.id === L.cur && L.layers[0] ? L.layers[0].blob : e.thumb;
-    return '<button class="ly-sth' + (e.id === L.cur ? " on" : "") + '" data-id="' + e.id + '"><img src="' + t + '"/></button>';
+    return '<button class="ly-sth' + (e.id === L.cur ? " on" : "") + '" data-id="' + lyEsc(e.id) + '"><img src="' + lySafeUrl(t) + '"/></button>';
   }).join("");
   var s = $("lyStrip");
   s.innerHTML = h + '<button class="ly-sth add" onclick="lyOpenPicker(\'open\')">+</button>';
@@ -1556,7 +1565,7 @@ function lyAttachAdd(url) {
 function lyRenderRefs() {
   var box = $("lyRefs");
   box.innerHTML = L.refs.map(function(r, i) {
-    return '<div class="ly-ref"><img src="' + r.blob + '"/><b data-i="' + i + '">×</b></div>';
+    return '<div class="ly-ref"><img src="' + lySafeUrl(r.blob) + '"/><b data-i="' + i + '">×</b></div>';
   }).join("");
   box.querySelectorAll("b").forEach(function(b) {
     b.onclick = function() {
@@ -1608,7 +1617,7 @@ function lyPickerTab(tab) {
       });
     });
     g.innerHTML = up + (urls.length ? urls.map(function(u, i) {
-      return '<div class="it" data-u="' + i + '"><img loading="lazy" src="' + u.replace(/"/g, "&quot;") + '"/></div>';
+      return '<div class="it" data-u="' + i + '"><img loading="lazy" src="' + lySafeUrl(u) + '"/></div>';
     }).join("") : '<div class="ly-empty">Nothing here yet.</div>');
     g.querySelectorAll(".it[data-u]").forEach(function(el) {
       el.onclick = function() {
@@ -1720,11 +1729,19 @@ function lyEsc(s) {
     }[c];
   });
 }
+function lySafeUrl(url) {
+  var s = String(url == null ? "" : url);
+  if (!s || /[\u0000-\u001f\u007f"'<>\\]/.test(s)) return "";
+  if (s.charAt(0) === "/" && s.charAt(1) !== "/") return lyEsc(s);
+  if (/^(https?:|blob:)/i.test(s)) return lyEsc(s);
+  if (/^data:(image|audio|video)\//i.test(s)) return lyEsc(s);
+  return "";
+}
 function lyRenderList() {
   var box = $("lyList"), h = "";
   for (var i = L.layers.length - 1; i >= 0; i--) {
     var l = L.layers[i];
-    h += '<div class="ly-row' + (l.id === L.sel ? " on" : "") + (l.vis ? "" : " off") + '" data-id="' + l.id + '">' + '<img class="ly-th" src="' + l.blob + '"/><div class="nm">' + lyEsc(l.name) + "</div>" + (i < L.layers.length - 1 ? '<button class="ic" data-a="up" title="Move up">↑</button>' : "") + (i > 0 ? '<button class="ic" data-a="down" title="Move down">↓</button>' : "") + (L.layers.length > 1 ? '<button class="ic" data-a="del" title="Delete layer">✕</button>' : "") + '<button class="ic eye" data-a="eye" title="Show or hide">' + (l.vis ? "◉" : "○") + "</button></div>";
+    h += '<div class="ly-row' + (l.id === L.sel ? " on" : "") + (l.vis ? "" : " off") + '" data-id="' + lyEsc(l.id) + '">' + '<img class="ly-th" src="' + lySafeUrl(l.blob) + '"/><div class="nm">' + lyEsc(l.name) + "</div>" + (i < L.layers.length - 1 ? '<button class="ic" data-a="up" title="Move up">↑</button>' : "") + (i > 0 ? '<button class="ic" data-a="down" title="Move down">↓</button>' : "") + (L.layers.length > 1 ? '<button class="ic" data-a="del" title="Delete layer">✕</button>' : "") + '<button class="ic eye" data-a="eye" title="Show or hide">' + (l.vis ? "◉" : "○") + "</button></div>";
   }
   box.innerHTML = h;
   box.querySelectorAll(".ly-row").forEach(function(row) {
@@ -2476,7 +2493,7 @@ function lyThumbSync() {
 }
 function lyRenderTarget() {
   var l = lySelLayer(), el = $("lyTarget");
-  el.innerHTML = l ? '<img src="' + l.blob + '"/><span>' + lyEsc(l.name) + "</span>" : "<span>Select a layer first</span>";
+  el.innerHTML = l ? '<img src="' + lySafeUrl(l.blob) + '"/><span>' + lyEsc(l.name) + "</span>" : "<span>Select a layer first</span>";
   var t = L.open && lyTool(L.open);
   $("lyToolGo").disabled = L.busy || t && t.target && !l || L.open === "expand" && !lyFrameChanged();
   lyUpOverlay();
@@ -3081,7 +3098,7 @@ var EN_TYPES = [ [ "soft", "Soft skin" ], [ "realistic", "Realistic skin" ], [ "
 function lyEnhBuild() {
   var l = lySelLayer(), u = l ? l.blob : "";
   $("lyEnh").innerHTML = EN_TYPES.map(function(t) {
-    return '<div class="t' + (T.en.type === t[0] ? " on" : "") + '" data-t="' + t[0] + '"><img src="' + u + '"/><span>' + t[1] + "</span><i>" + LY_ICONS.check + "</i></div>";
+    return '<div class="t' + (T.en.type === t[0] ? " on" : "") + '" data-t="' + t[0] + '"><img src="' + lySafeUrl(u) + '"/><span>' + t[1] + "</span><i>" + LY_ICONS.check + "</i></div>";
   }).join("");
   $("lyEnh").querySelectorAll(".t").forEach(function(el) {
     el.onclick = function() {
@@ -4029,4 +4046,4 @@ function lyGradeDownload() {
   lyUpSet(p.get("upmodel") || "fal/topaz-upscale-image-precision");
   if (q) lyFromRemote(q);
 })();
-</script></body></html>
+</script><script src="/js/nsfw-presets.js"></script></body></html>

@@ -127,7 +127,7 @@ document.getElementById("vdePreview").addEventListener("loadedmetadata", functio
 function vdeLoadModels() {
   var sel = document.getElementById("vdeModel");
   if (!sel || sel.options.length) return;
-  fetch("/studio/api/upscale-video/models").then(function(r) {
+  fetch("/studio/api/upscale-video/models?nsfw=1").then(function(r) {
     return r.json();
   }).then(function(d) {
     var groups = {};

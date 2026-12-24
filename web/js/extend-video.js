@@ -11,7 +11,7 @@ var XV = {
 function xvLoadModels() {
   var sel = document.getElementById("xvModel");
   if (!sel || sel.options.length) return;
-  fetch("/studio/api/extend-video/models").then(function(r) {
+  fetch("/studio/api/extend-video/models?nsfw=1").then(function(r) {
     return r.json();
   }).then(function(d) {
     var rows = d.models || [], span = {};

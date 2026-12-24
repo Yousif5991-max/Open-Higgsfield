@@ -389,7 +389,7 @@
 
   // ── start ──────────────────────────────────────────────────────────────────
   function catalogOf(kind) {
-    return fetch("/studio/api/catalog?kind=" + kind).then(function(r) { return r.json(); }).then(function(d) { return d.models || []; }).catch(function() { return []; });
+    return fetch("/studio/api/catalog?kind=" + kind + "&nsfw=1").then(function(r) { return r.json(); }).then(function(d) { return d.models || []; }).catch(function() { return []; });
   }
   document.addEventListener("DOMContentLoaded", function() {
     $("wfAdd").addEventListener("click", function() { addStep(); });

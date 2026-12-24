@@ -1385,7 +1385,7 @@ function mpSpinner() {
 }
 
 function mpMediaHtml(item) {
-  var src = escapeHtml(item.url);
+  var src = agSafeUrl(item.url);
   if (item.kind === "video") return '<video src="' + src + '#t=0.1" muted preload="metadata"></video><span class="mp-play">▶</span>';
   if (item.kind === "audio") return '<span class="mp-av">' + mpSvg(MP_ICONS.audio, 24) + escapeHtml(item.name || "") + "</span>";
   return '<img src="' + src + '" loading="lazy" alt=""/>';
@@ -1600,6 +1600,14 @@ var AG_AGENT_MODELS = [ {
 function agEsc(s) {
   return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 }
+function agSafeUrl(url) {
+  var s = String(url == null ? "" : url);
+  if (!s || /[\u0000-\u001f\u007f"'<>\\]/.test(s)) return "";
+  if (s.charAt(0) === "/" && s.charAt(1) !== "/") return escapeHtml(s);
+  if (/^(https?:|blob:)/i.test(s)) return escapeHtml(s);
+  if (/^data:(image|audio|video)\//i.test(s)) return escapeHtml(s);
+  return "";
+}
 
 function agFmt(t, v) {
   return t.replace(/\{(\w+)\}/g, function(m, k) {
@@ -1653,7 +1661,7 @@ function agLoadSkills(cb) {
 
 function agSkillThumb(s) {
   var src = s.cover || (s.has_tile ? "/studio/api/agent/skills/" + s.id + "/tile.svg" : "");
-  return src ? '<img src="' + src + '" loading="lazy" alt=""/>' : "";
+  return src ? '<img src="' + agSafeUrl(src) + '" loading="lazy" alt=""/>' : "";
 }
 
 function agRenderGrid() {
@@ -2013,7 +2021,7 @@ function agRenderAttachments() {
   AG.images.forEach(function(url) {
     var el = document.createElement("div");
     el.className = "ag-att";
-    el.innerHTML = '<img src="' + url + '"/><span class="kind">IMG</span><div class="rm">×</div>';
+    el.innerHTML = '<img src="' + agSafeUrl(url) + '"/><span class="kind">IMG</span><div class="rm">×</div>';
     el.querySelector(".rm").onclick = function() {
       agRemoveMedia(url);
       if (mpIsOpen()) mpRenderGrid();
@@ -2024,7 +2032,7 @@ function agRenderAttachments() {
     var el = document.createElement("div");
     el.className = "ag-att";
     el.title = v.name;
-    el.innerHTML = '<video src="' + v.url + '#t=0.1" muted preload="metadata" style="width:100%;height:100%;object-fit:cover"></video><span class="kind">VID</span><div class="rm">×</div>';
+    el.innerHTML = '<video src="' + agSafeUrl(v.url) + '#t=0.1" muted preload="metadata" style="width:100%;height:100%;object-fit:cover"></video><span class="kind">VID</span><div class="rm">×</div>';
     el.querySelector(".rm").onclick = function() {
       agRemoveMedia(v.url);
       if (mpIsOpen()) mpRenderGrid();
@@ -2406,7 +2414,7 @@ var AG_LIGHTBOX = {
 
 function agOpenLightbox(url, mode) {
   var body = document.getElementById("agLightboxBody");
-  body.innerHTML = mode === "video" ? '<video src="' + url + '" controls autoplay playsinline></video>' : '<img src="' + url + '"/>';
+  body.innerHTML = mode === "video" ? '<video src="' + agSafeUrl(url) + '" controls autoplay playsinline></video>' : '<img src="' + agSafeUrl(url) + '"/>';
   AG_LIGHTBOX.url = url;
   AG_LIGHTBOX.mode = mode;
   document.getElementById("agLightbox").classList.add("open");

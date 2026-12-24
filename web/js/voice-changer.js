@@ -177,7 +177,7 @@ function vcRenderGrid() {
   var empty = list.length ? "" : '<div class="vc-empty">' + (VC.filter === "fav" ? "No favourites yet. Tap the star on a voice." : VC.filter === "mine" ? "You have no voices of your own yet. Create one to get started." : "No voices match.") + "</div>";
   grid.innerHTML = createTile + list.map(function(v) {
     var sel = v.id === VC.voice, fav = VC.favs.indexOf(v.id) >= 0;
-    return '<div class="vc-voice' + (sel ? " sel" : "") + '" role="button" tabindex="0" aria-pressed="' + sel + '" data-id="' + v.id + '">' + '<span class="vc-ava"><img src="' + v.avatar_url + '" alt="" loading="lazy">' + '<span class="vc-dot vc-fav' + (fav ? " on" : "") + '" data-act="fav" title="Add to favourites">&#9733;</span>' + (v.can_manage ? '<span class="vc-dot vc-more" data-act="manage" title="Manage voice">&#8943;</span>' : "") + (v.preview_url ? '<span class="vc-dot vc-play" data-act="play" title="Preview">' + (VC.previewId === v.id ? "&#10074;&#10074;" : "&#9654;") + "</span>" : "") + (sel ? '<span class="vc-dot vc-check">&#10003;</span>' : "") + "</span>" + '<span class="vc-name">' + escapeHtml(v.name) + "</span>" + '<span class="vc-meta" title="' + escapeHtml(v.style || "") + '">' + vcMeta(v) + "</span></div>";
+    return '<div class="vc-voice' + (sel ? " sel" : "") + '" role="button" tabindex="0" aria-pressed="' + sel + '" data-id="' + v.id + '">' + '<span class="vc-ava"><img src="' + safeMediaUrl(v.avatar_url) + '" alt="" loading="lazy">' + '<span class="vc-dot vc-fav' + (fav ? " on" : "") + '" data-act="fav" title="Add to favourites">&#9733;</span>' + (v.can_manage ? '<span class="vc-dot vc-more" data-act="manage" title="Manage voice">&#8943;</span>' : "") + (v.preview_url ? '<span class="vc-dot vc-play" data-act="play" title="Preview">' + (VC.previewId === v.id ? "&#10074;&#10074;" : "&#9654;") + "</span>" : "") + (sel ? '<span class="vc-dot vc-check">&#10003;</span>' : "") + "</span>" + '<span class="vc-name">' + escapeHtml(v.name) + "</span>" + '<span class="vc-meta" title="' + escapeHtml(v.style || "") + '">' + vcMeta(v) + "</span></div>";
   }).join("") + empty;
   Array.prototype.forEach.call(grid.querySelectorAll(".vc-voice"), function(el) {
     var id = el.getAttribute("data-id");
@@ -468,7 +468,7 @@ function vcRenderBar() {
   }
   btn.setAttribute("aria-label", label);
   var v = vcVoice();
-  vcEl("vcGoVoice").innerHTML = (v.avatar_url ? '<img src="' + v.avatar_url + '" alt="">' : "") + escapeHtml(v.name);
+  vcEl("vcGoVoice").innerHTML = (v.avatar_url ? '<img src="' + safeMediaUrl(v.avatar_url) + '" alt="">' : "") + escapeHtml(v.name);
   var pn = vcEl("vcPickName");
   if (pn) pn.textContent = v.name;
 }
@@ -678,7 +678,7 @@ function vcWav(chunks) {
 function vcAddResult(blob, voiceName, detail, ext) {
   var url = URL.createObjectURL(blob), item = document.createElement("div");
   item.className = "vc-result";
-  item.innerHTML = '<div class="t"><span>' + escapeHtml(voiceName + " · " + detail) + "</span>" + '<a href="' + url + '" download="voice-' + escapeHtml(voiceName.toLowerCase()) + "." + ext + '">Download</a></div>' + '<audio controls preload="metadata" src="' + url + '"></audio>';
+  item.innerHTML = '<div class="t"><span>' + escapeHtml(voiceName + " · " + detail) + "</span>" + '<a href="' + safeMediaUrl(url) + '" download="voice-' + escapeHtml(voiceName.toLowerCase()) + "." + ext + '">Download</a></div>' + '<audio controls preload="metadata" src="' + safeMediaUrl(url) + '"></audio>';
   vcEl("vcResults").insertBefore(item, vcEl("vcResults").firstChild);
 }
 

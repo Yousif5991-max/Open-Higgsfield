@@ -385,7 +385,7 @@ function mpSpinner() {
 }
 
 function mpMediaHtml(item) {
-  var src = escapeHtml(item.url);
+  var src = safeMediaUrl(item.url);
   if (item.kind === "video") return '<video src="' + src + '#t=0.1" muted preload="metadata"></video><span class="mp-play">▶</span>';
   if (item.kind === "audio") return '<span class="mp-av">' + mpSvg(MP_ICONS.audio, 24) + escapeHtml(item.name || "") + "</span>";
   return '<img src="' + src + '" loading="lazy" alt=""/>';

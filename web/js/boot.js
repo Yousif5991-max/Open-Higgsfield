@@ -42,7 +42,7 @@ function _kindForPathname(pathname) {
   if (q) return q[1] === "audio" ? "voicestudio" : q[1];
   var m = pathname.match(/^\/studio\/tools\/([a-z0-9-]+)$/);
   if (m && _TOOL_SLUG_TO_KIND[m[1]]) return _TOOL_SLUG_TO_KIND[m[1]];
-  return "video";
+  return "image";
 }
 
 function stWantModel(modelKey, tab) {
@@ -116,7 +116,7 @@ function _applyTabParam() {
   try {
     var want = JSON.parse(localStorage.getItem("llmr_create") || "null");
     localStorage.removeItem("llmr_create");
-    if (want && location.pathname === "/studio" && !location.search && Date.now() - want.t < 24 * 3600 * 1e3) {
+    if (want && (location.pathname === "/studio" || location.pathname === "/studio/nsfw") && !location.search && Date.now() - want.t < 24 * 3600 * 1e3) {
       history.replaceState(history.state, "", want.url);
     }
   } catch (e) {}

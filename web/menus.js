@@ -85,8 +85,8 @@
     var box = document.getElementById(boxId);
     if (!box || box.getAttribute("data-done")) return;
     box.setAttribute("data-done", "1");
-    var base = nsfw ? "/studio/nsfw" : "/studio";
-    fetch("/studio/api/catalog?kind=" + kind + (nsfw ? "&nsfw=1" : "")).then(function(r) {
+    var base = "/studio/nsfw";
+    fetch("/studio/api/catalog?kind=" + kind + "&nsfw=1").then(function(r) {
       return r.ok ? r.json() : {
         models: []
       };

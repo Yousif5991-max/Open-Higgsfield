@@ -852,7 +852,7 @@ html[data-st-grp="hub"] .content>.st-hub .st-vtabs button{font-size:13px;white-s
 html[data-st-kind="video"] #stChoose{order:-3}
 html[data-st-kind="video"] #stTextOnly{order:-3}
 html[data-st-kind="video"] .st-promptbox{order:-2;border:1px solid var(--border-2);border-radius:16px;padding:12px 14px 6px;background:transparent}
-html[data-st-kind="video"] .st-promptbox::before{content:attr(data-label);display:block;font-size:13.5px;color:var(--text-muted);margin-bottom:4px}
+html[data-st-kind="video"] .st-promptbox::before,html[data-st-kind="image"] .st-promptbox::before{content:attr(data-label);display:block;font-size:13.5px;color:var(--text-muted);margin-bottom:4px}
 html[data-st-kind="video"] #stGenView .studio-prompt{min-height:110px;font-size:15px}
 html[data-st-kind="video"] .st-tl{display:block;font-size:13px;line-height:1.2;color:var(--text-muted);font-weight:400}
 html[data-st-kind="video"] .st-tile,html[data-st-kind="video"] #stGenView .studio-pick-wrap{display:block;position:relative;border:1px solid var(--border-2);border-radius:16px;
@@ -876,7 +876,24 @@ html[data-st-kind="video"] #stGenView .studio-imgsel select{display:block;width:
 html[data-st-kind="video"] #stNWrap{display:flex;flex-direction:column-reverse}
 html[data-st-kind="video"] #stNWrap .studio-imgsel-cap{display:block;position:static;order:0;padding:0;margin-bottom:0;font-size:13px;color:var(--text-muted)}
 .st-chips{display:none}
-html[data-st-kind="video"] .st-chips{display:flex;flex-wrap:wrap;gap:8px;padding:8px 0 8px}
+html[data-st-kind="video"] .st-chips,html[data-st-kind="image"] .st-chips,.nsfw-presets{display:flex;flex-wrap:wrap;gap:8px;padding:8px 0 8px}
+.nsfw-badge{display:inline-block;margin-left:6px;padding:1px 6px;border-radius:999px;background:#e0245e;color:#fff;font-size:10px;font-weight:700;letter-spacing:.04em;vertical-align:middle}
+.nsfw-age{position:fixed;inset:0;z-index:10000;display:flex;align-items:center;justify-content:center;background:rgba(8,8,10,.88);padding:24px;pointer-events:auto}
+.nsfw-age[hidden]{display:none}
+.nsfw-age-card{max-width:420px;background:var(--surface,#141417);color:var(--text,#f4f4f5);border:1px solid var(--border,#26262c);border-radius:16px;padding:22px}
+.nsfw-age-card h2{margin:0 0 8px;font-size:20px}
+.nsfw-age-card p{margin:0 0 16px;color:var(--text-muted,#a1a1aa);line-height:1.45}
+.nsfw-age-card button{height:40px;padding:0 16px;border:0;border-radius:10px;background:#e0245e;color:#fff;font:inherit;font-weight:600;cursor:pointer}
+.nsfw-lib-btn{align-self:flex-start;margin:8px 0 0;height:32px;padding:0 12px;border:1px solid var(--border-2);border-radius:999px;background:transparent;color:var(--text);font:inherit;font-size:13px;cursor:pointer}
+.nsfw-lib{position:fixed;inset:0;z-index:9000;display:flex;align-items:flex-end;justify-content:center;background:rgba(8,8,10,.72);padding:16px}
+.nsfw-lib[hidden],.nsfw-templates[hidden],.nsfw-lib-btn[hidden],.nsfw-presets[hidden]{display:none}
+.nsfw-lib-card{width:min(640px,100%);max-height:80vh;overflow:auto;background:var(--surface);color:var(--text);border:1px solid var(--border);border-radius:16px;padding:16px}
+.nsfw-lib-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.nsfw-lib-head button{width:32px;height:32px;border:0;border-radius:8px;background:var(--surface-3);color:var(--text);font-size:20px;cursor:pointer}
+.nsfw-lib-card h3{margin:12px 0 0;font-size:13px;color:var(--text-muted);font-weight:600}
+.nsfw-templates{margin:8px 0 4px}
+.nsfw-templates-title{font-size:13px;font-weight:600;color:var(--text-muted);margin-bottom:4px}
+.nsfw-rights{flex-basis:100%;margin:6px 0 0;font-size:12px;color:var(--text-muted)}
 .st-chip,.st-chips .studio-audio{display:inline-flex;align-items:center;gap:8px;height:36px;padding:0 14px;border:0;border-radius:999px;background:var(--surface-3);
   color:var(--text);font:inherit;font-size:14px;font-weight:500;cursor:pointer}
 .st-chip:hover,.st-chips .studio-audio:hover{background:var(--border-2)}
@@ -2493,7 +2510,8 @@ html.m-compose #stGenView .st-promptbox::before{display:none}
 .mc-chips button{flex-shrink:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;border:0;border-radius:99px;
   background:var(--surface-3);color:var(--text);font:inherit;font-size:12.5px;padding:8px 11px}
 .mc-chips button:nth-child(2){flex:1 1 0;min-width:84px}
-html.m-compose:not(.m-sheet) #stGenView .studio-card>:not(.st-promptbox):not(.mc-chips):not(.studio-row):not(.studio-err):not(#stVTabs){display:none!important}
+html.m-compose:not(.m-sheet) #stGenView .studio-card>:not(.st-promptbox):not(.mc-chips):not(.studio-row):not(.studio-err):not(#stVTabs):not(.nsfw-templates){display:none!important}
+html.m-compose #stGenView .studio-card>.nsfw-templates{order:0;max-height:132px;overflow:auto}
 html.m-compose:not(.m-sheet) #stGenView .studio-row>:not(#stGenBtn):not(#stEstPrice){display:none!important}
 html.m-compose.m-sheet .mc-dim{display:block;position:fixed;inset:0;z-index:44;background:rgba(0,0,0,.6)}
 html.m-compose.m-sheet #stGenView .studio-card{z-index:45!important;bottom:0!important;max-height:88dvh!important;overflow-y:auto!important;

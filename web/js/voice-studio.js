@@ -391,7 +391,7 @@ function vstTogglePreview(voice, btnEl) {
 function vstAddItem(list, text, url) {
   var item = document.createElement("div");
   item.className = "vst-item";
-  item.innerHTML = '<div class="txt">' + escapeHtml(text) + "</div>" + (url ? '<audio src="' + url + '" controls preload="metadata"></audio>' : '<div class="vst-wait"><span class="spin"></span> Generating…</div>');
+  item.innerHTML = '<div class="txt">' + escapeHtml(text) + "</div>" + (url ? '<audio src="' + safeMediaUrl(url) + '" controls preload="metadata"></audio>' : '<div class="vst-wait"><span class="spin"></span> Generating…</div>');
   list.appendChild(item);
   return item;
 }

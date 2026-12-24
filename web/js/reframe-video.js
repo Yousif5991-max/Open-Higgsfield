@@ -7,7 +7,7 @@ var RF = {
 function rfLoadModels() {
   var sel = document.getElementById("rfModel");
   if (!sel || sel.options.length) return;
-  fetch("/studio/api/reframe-video/models").then(function(r) {
+  fetch("/studio/api/reframe-video/models?nsfw=1").then(function(r) {
     return r.json();
   }).then(function(d) {
     var groups = {};
