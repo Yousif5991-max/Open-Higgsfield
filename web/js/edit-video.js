@@ -36,7 +36,7 @@ refThumbs(document.getElementById("evPrompt"), function() {
 function evLoadModels() {
   var sel = document.getElementById("evModel");
   if (!sel || sel.options.length) return;
-  fetch("/studio/api/edit-video/models?photos=1").then(function(r) {
+  fetch("/studio/api/edit-video/models?photos=1&nsfw=1").then(function(r) {
     return r.json();
   }).then(function(d) {
     var groups = {}, famPhotos = {}, famMixed = {}, famVideos = {};

@@ -22,9 +22,15 @@ document.addEventListener('keydown', function(event) {
 
 // Image / Video / Audio switch in place on the create page; elsewhere they are ordinary links.
 function ohGo(event, kind) {
-  if (location.pathname !== '/studio' || typeof stSetKind !== 'function' || event.metaKey || event.ctrlKey) return;
+  var onStudio = location.pathname === '/studio' || location.pathname === '/studio/nsfw';
+  if (!onStudio || typeof stSetKind !== 'function' || event.metaKey || event.ctrlKey) return;
   event.preventDefault();
-  history.pushState({}, '', '/studio?kind=' + kind);
+  if (kind === 'i2v') {
+    history.pushState({}, '', '/studio/nsfw?kind=video&tab=image_to_video');
+    stSetSubtab('video', 'image_to_video');
+    return;
+  }
+  history.pushState({}, '', '/studio/nsfw?kind=' + kind);
   stSetKind(kind === 'audio' ? 'voicestudio' : kind);
 }
 

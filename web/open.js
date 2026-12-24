@@ -56,9 +56,13 @@ function elAddHistoryImage() {}
 function stOpenElementPicker() {}
 
 function llmrNavKind(kind) {
-  ['image', 'video', 'audio'].forEach(function(k) {
+  var i2v = kind === 'video' && window.ST && ST.subtab === 'image_to_video';
+  ['image', 'i2v', 'video', 'audio'].forEach(function(k) {
     var link = document.querySelector('.vn-item[data-kind="' + k + '"]');
-    if (link) link.classList.toggle('active', k === kind || (k === 'audio' && kind === 'voicestudio'));
+    if (!link) return;
+    var on = k === 'i2v' ? i2v : (k === kind || (k === 'audio' && kind === 'voicestudio'));
+    if (k === 'video' && i2v) on = false;
+    link.classList.toggle('active', on);
   });
   document.getElementById('ohAssets').classList.toggle('active', kind === 'elements');
 }

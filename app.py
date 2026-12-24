@@ -171,11 +171,31 @@ async def forget_key(request: Request):
 
 
 # ── models ───────────────────────────────────────────────────────────────────────────────
+def _nsfw_only(models: list[dict]) -> list[dict]:
+    """Keep models the catalog marks NSFW. If none are marked, keep the list and label every row NSFW."""
+    flagged = [m for m in models if m.get("nsfw") or _looks_nsfw(m)]
+    chosen = flagged or list(models)
+    out = []
+    for model in chosen:
+        row = dict(model)
+        row["nsfw"] = True
+        out.append(row)
+    return out
+
+
+def _looks_nsfw(model: dict) -> bool:
+    blob = " ".join(str(model.get(key) or "") for key in ("label", "key", "search_alias", "creator")).lower()
+    return any(word in blob for word in ("nsfw", "uncensor", "unrestrict"))
+
+
 @app.get("/studio/api/catalog")
-async def catalog(request: Request, kind: str = "video", local: bool = False):
+async def catalog(request: Request, kind: str = "video", local: bool = False, nsfw: bool = False):
     models = current(request)[0].catalog(kind)
     # only the create page asks for local models: the studios' pickers cannot run them
-    return {"models": localgen.add_to_catalog(models, kind) if local and not hosted.HOSTED else models}
+    models = localgen.add_to_catalog(models, kind) if local and not hosted.HOSTED else models
+    if nsfw:
+        models = _nsfw_only(models)
+    return {"models": models}
 
 
 @app.get("/studio/api/local/models/{name}")
@@ -214,8 +234,9 @@ async def task_pin_caps(request: Request):
 
 
 @app.get("/studio/api/{tool}-video/models")
-async def tool_models(request: Request, tool: str):
-    return {"models": current(request)[0].tool_models(tool)}
+async def tool_models(request: Request, tool: str, nsfw: bool = False):
+    models = current(request)[0].tool_models(tool)
+    return {"models": _nsfw_only(models) if nsfw else models}
 
 
 @app.get("/studio/api/act/examples")
@@ -720,10 +741,19 @@ async def workflows_page():
 
 @app.get("/")
 async def root():
-    return RedirectResponse("/studio")
+    return RedirectResponse("/studio/nsfw?kind=image")
 
 
 @app.get("/studio")
+async def studio_home(request: Request):
+    query = request.url.query
+    target = "/studio/nsfw" + (("?" + query) if query else "?kind=image")
+    if "kind=" not in target:
+        target += "&kind=image"
+    return RedirectResponse(target)
+
+
+@app.get("/studio/nsfw")
 @app.get("/studio/assets")
 @app.get("/studio/tools/{tool}")
 async def studio(tool: str = ""):

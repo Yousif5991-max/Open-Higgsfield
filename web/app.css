@@ -876,7 +876,14 @@ html[data-st-kind="video"] #stGenView .studio-imgsel select{display:block;width:
 html[data-st-kind="video"] #stNWrap{display:flex;flex-direction:column-reverse}
 html[data-st-kind="video"] #stNWrap .studio-imgsel-cap{display:block;position:static;order:0;padding:0;margin-bottom:0;font-size:13px;color:var(--text-muted)}
 .st-chips{display:none}
-html[data-st-kind="video"] .st-chips{display:flex;flex-wrap:wrap;gap:8px;padding:8px 0 8px}
+html[data-st-kind="video"] .st-chips,html[data-st-kind="image"] .st-chips,.nsfw-presets{display:flex;flex-wrap:wrap;gap:8px;padding:8px 0 8px}
+.nsfw-badge{display:inline-block;margin-left:6px;padding:1px 6px;border-radius:999px;background:#e0245e;color:#fff;font-size:10px;font-weight:700;letter-spacing:.04em;vertical-align:middle}
+.nsfw-age{position:fixed;inset:0;z-index:10000;display:flex;align-items:center;justify-content:center;background:rgba(8,8,10,.88);padding:24px;pointer-events:auto}
+.nsfw-age[hidden]{display:none}
+.nsfw-age-card{max-width:420px;background:var(--surface,#141417);color:var(--text,#f4f4f5);border:1px solid var(--border,#26262c);border-radius:16px;padding:22px}
+.nsfw-age-card h2{margin:0 0 8px;font-size:20px}
+.nsfw-age-card p{margin:0 0 16px;color:var(--text-muted,#a1a1aa);line-height:1.45}
+.nsfw-age-card button{height:40px;padding:0 16px;border:0;border-radius:10px;background:#e0245e;color:#fff;font:inherit;font-weight:600;cursor:pointer}
 .st-chip,.st-chips .studio-audio{display:inline-flex;align-items:center;gap:8px;height:36px;padding:0 14px;border:0;border-radius:999px;background:var(--surface-3);
   color:var(--text);font:inherit;font-size:14px;font-weight:500;cursor:pointer}
 .st-chip:hover,.st-chips .studio-audio:hover{background:var(--border-2)}

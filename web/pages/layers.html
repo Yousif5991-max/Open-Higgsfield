@@ -7,7 +7,16 @@
     document.documentElement.setAttribute("data-theme", "dark");
   }
 })();
-</script><script src="/js/i18n.js"></script><style>:root{
+</script><script src="/js/i18n.js"></script><style>
+.nsfw-presets{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;padding:8px 12px 0}
+.ly-ed > .nsfw-presets{position:absolute;left:50%;bottom:98px;transform:translateX(-50%);z-index:20;width:min(640px,calc(100% - 360px));padding:0}
+.nsfw-presets .st-chip{display:inline-flex;align-items:center;height:32px;padding:0 12px;border:0;border-radius:999px;background:#212127;color:#f4f4f5;font:inherit;font-size:13px;cursor:pointer}
+.nsfw-age{position:fixed;inset:0;z-index:10000;display:flex;align-items:center;justify-content:center;background:rgba(8,8,10,.88);padding:24px;pointer-events:auto}
+.nsfw-age-card{max-width:420px;background:#141417;color:#f4f4f5;border:1px solid #26262c;border-radius:16px;padding:22px;font-family:Inter,sans-serif}
+.nsfw-age-card h2{margin:0 0 8px;font-size:20px}
+.nsfw-age-card p{margin:0 0 16px;color:#a1a1aa;line-height:1.45}
+.nsfw-age-card button{height:40px;padding:0 16px;border:0;border-radius:10px;background:#e0245e;color:#fff;font:inherit;font-weight:600;cursor:pointer}
+</style><style>:root{
   --bg:#0a0a0c; --bg-grad:#0d0d12;
   --surface:#141417; --surface-2:#1a1a1f; --surface-3:#212127;
   --border:#26262c; --border-2:#303038; --border-subtle:#1c1c21;
@@ -4029,4 +4038,4 @@ function lyGradeDownload() {
   lyUpSet(p.get("upmodel") || "fal/topaz-upscale-image-precision");
   if (q) lyFromRemote(q);
 })();
-</script></body></html>
+</script><script src="/js/nsfw-presets.js"></script></body></html>

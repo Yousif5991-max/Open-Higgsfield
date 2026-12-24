@@ -1,8 +1,8 @@
 var ST = {
-  kind: "video",
-  mode: "text_to_video",
-  subtab: "text_to_video",
-  subtabModes: [ "text_to_video" ],
+  kind: "image",
+  mode: "text_to_image",
+  subtab: "text_to_image",
+  subtabModes: [ "text_to_image" ],
   catalogs: {},
   refs: [],
   endRef: null,
@@ -26,7 +26,7 @@ var ST = {
   assetsVoicesPage: 0
 };
 
-var ST_PREFS_KEY = "llmr-studio-prefs" + (location.pathname.indexOf("/studio/nsfw") === 0 ? "-nsfw" : "");
+var ST_PREFS_KEY = "llmr-studio-prefs-nsfw";
 
 function stLoadPrefs() {
   try {
@@ -265,7 +265,7 @@ var SUBTABS = {
   } ]
 };
 
-if (location.pathname.indexOf("/studio/nsfw") === 0) SUBTABS.image = SUBTABS.image.filter(function(s) {
+SUBTABS.image = SUBTABS.image.filter(function(s) {
   return s.id !== "face_swap" && s.id !== "ai_influencer";
 });
 
@@ -463,8 +463,13 @@ function _setKindNavActive(kind) {
   if (window.llmrNavKind) llmrNavKind(kind);
   var active = kind === "image" ? "kindImage" : kind === "video" ? "kindVideo" : kind === "voicestudio" ? "kindAudio" : null;
   document.getElementById("studioKindNav").style.display = active ? "" : "none";
-  [ "kindImage", "kindVideo", "kindAudio" ].forEach(function(id) {
-    document.getElementById(id).className = id === active ? "active" : "";
+  [ "kindImage", "kindI2v", "kindVideo", "kindAudio" ].forEach(function(id) {
+    var el = document.getElementById(id);
+    if (!el) return;
+    var on = id === active;
+    if (id === "kindI2v") on = kind === "video" && ST.subtab === "image_to_video";
+    if (id === "kindVideo" && ST.subtab === "image_to_video") on = false;
+    el.className = on ? "active" : "";
   });
 }
 
@@ -1112,8 +1117,7 @@ function loadCatalog(kind, cb) {
     cb();
     return;
   }
-  var nsfwQS = location.pathname.indexOf("/studio/nsfw") === 0 ? "&nsfw=1" : "";
-  fetch("/studio/api/catalog?local=1&kind=" + kind + nsfwQS).then(function(r) {
+  fetch("/studio/api/catalog?local=1&kind=" + kind + "&nsfw=1").then(function(r) {
     return r.json();
   }).then(function(d) {
     ST.catalogs[kind] = d.models || [];
