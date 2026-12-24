@@ -44,6 +44,48 @@
     ]
   };
 
+  var LIBRARY = {
+    image: {
+      Pose: [
+        [ "Standing portrait", "Photoreal portrait of an " + ADULT + " standing, looking at the camera, soft window light" ],
+        [ "Seated on a bed", "An " + ADULT + " seated on the edge of a bed, relaxed pose, warm lamp light" ],
+        [ "Looking back", "An " + ADULT + " looking back over one shoulder, cinematic portrait" ]
+      ],
+      Scene: [
+        [ "Bedroom", "An " + ADULT + " in a quiet bedroom at night, warm practical lights" ],
+        [ "Hotel suite", "An " + ADULT + " in a hotel suite, city lights through the window" ],
+        [ "Studio", "Fine-art studio portrait of an " + ADULT + ", neutral backdrop, soft key light" ]
+      ],
+      Outfit: [
+        [ "Lingerie", "An " + ADULT + " wearing lingerie, tasteful boudoir portrait" ],
+        [ "Silk robe", "An " + ADULT + " in a silk robe, loosely tied, morning light" ],
+        [ "Evening dress", "An " + ADULT + " in an evening dress, close portrait, low light" ]
+      ],
+      Expression: [
+        [ "Soft smile", "Close portrait of an " + ADULT + " with a soft smile and direct eye contact" ],
+        [ "Playful", "An " + ADULT + " with a playful expression, slight head tilt" ],
+        [ "Calm", "An " + ADULT + " with a calm, steady expression, intimate framing" ]
+      ]
+    },
+    video: {
+      Motion: [
+        [ "Turn to camera", "Animate the uploaded photo of an adult. The person turns toward the camera and holds eye contact." ],
+        [ "Slow walk", "Animate the uploaded photo of an adult. The person walks slowly toward the camera." ],
+        [ "Hair and breath", "Animate the uploaded photo of an adult. Hair moves slightly and the person breathes slowly." ]
+      ],
+      Camera: [
+        [ "Slow push-in", "Animate the uploaded photo of an adult. Slow camera push-in, subject stays centered." ],
+        [ "Pull back", "Animate the uploaded photo of an adult. Camera slowly pulls back to show more of the scene." ],
+        [ "Gentle orbit", "Animate the uploaded photo of an adult. Camera makes a gentle orbit around the subject." ]
+      ],
+      Mood: [
+        [ "Warm night", "Animate the uploaded photo of an adult. Warm night lighting, quiet intimate mood." ],
+        [ "Morning light", "Animate the uploaded photo of an adult. Soft morning light, calm mood." ],
+        [ "Neon", "Animate the uploaded photo of an adult. Neon city light, slow cinematic motion." ]
+      ]
+    }
+  };
+
   function chip(label, onClick) {
     var b = document.createElement("button");
     b.type = "button";
@@ -137,8 +179,136 @@
     };
   }
 
+  function applyPrompt(text) {
+    var field = document.getElementById("stPrompt");
+    if (!field) return;
+    field.value = text;
+    field.dispatchEvent(new Event("input", { bubbles: true }));
+    field.focus();
+  }
+
+  function libraryMode() {
+    var sub = document.documentElement.getAttribute("data-st-sub");
+    var kind = document.documentElement.getAttribute("data-st-kind");
+    if (sub === "image_to_video" || kind === "video") return "video";
+    return "image";
+  }
+
+  function renderLibrary(mode) {
+    var body = document.getElementById("nsfwLibBody");
+    if (!body) return;
+    var groups = LIBRARY[mode] || LIBRARY.image;
+    body.innerHTML = "";
+    Object.keys(groups).forEach(function(cat) {
+      var h = document.createElement("h3");
+      h.textContent = cat;
+      body.appendChild(h);
+      var row = document.createElement("div");
+      row.className = "nsfw-presets";
+      groups[cat].forEach(function(item) {
+        row.appendChild(chip(item[0], function() {
+          applyPrompt(item[1]);
+          closeLibrary();
+        }));
+      });
+      body.appendChild(row);
+    });
+  }
+
+  function openLibrary() {
+    var lib = document.getElementById("nsfwLib");
+    if (!lib) return;
+    renderLibrary(libraryMode());
+    lib.hidden = false;
+  }
+
+  function closeLibrary() {
+    var lib = document.getElementById("nsfwLib");
+    if (lib) lib.hidden = true;
+  }
+
+  function ensureLibrary() {
+    if (document.getElementById("nsfwLib")) return;
+    var lib = document.createElement("div");
+    lib.id = "nsfwLib";
+    lib.className = "nsfw-lib";
+    lib.hidden = true;
+    lib.innerHTML = '<div class="nsfw-lib-card" role="dialog" aria-label="Prompt Library"><div class="nsfw-lib-head"><strong>Prompt Library</strong><button type="button" id="nsfwLibClose" aria-label="Close Prompt Library">×</button></div><div id="nsfwLibBody"></div></div>';
+    document.body.appendChild(lib);
+    lib.addEventListener("click", function(e) { if (e.target === lib) closeLibrary(); });
+    document.getElementById("nsfwLibClose").onclick = closeLibrary;
+  }
+
+  function ensureCreateChrome() {
+    var box = document.querySelector("#stGenView .st-promptbox");
+    var prompt = document.getElementById("stPrompt");
+    if (!box || !prompt) return;
+    if (!document.getElementById("nsfwLibBtn")) {
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.id = "nsfwLibBtn";
+      btn.className = "nsfw-lib-btn";
+      btn.textContent = "Prompt Library";
+      btn.onclick = openLibrary;
+      box.insertBefore(btn, prompt);
+    }
+    if (!document.getElementById("nsfwTemplates")) {
+      var grid = document.createElement("div");
+      grid.id = "nsfwTemplates";
+      grid.className = "nsfw-templates";
+      grid.hidden = true;
+      var title = document.createElement("div");
+      title.className = "nsfw-templates-title";
+      title.textContent = "Templates";
+      grid.appendChild(title);
+      var row = document.createElement("div");
+      row.className = "nsfw-presets";
+      LIBRARY.video.Motion.concat(LIBRARY.video.Camera, LIBRARY.video.Mood).forEach(function(item) {
+        row.appendChild(chip(item[0], function() { applyPrompt(item[1]); }));
+      });
+      grid.appendChild(row);
+      box.parentNode.insertBefore(grid, box);
+    }
+    if (!document.getElementById("nsfwRights")) {
+      var note = document.createElement("p");
+      note.id = "nsfwRights";
+      note.className = "nsfw-rights";
+      note.textContent = "Adults 18+ only. Use a photo you have the right to use.";
+      var gen = document.getElementById("stGenBtn");
+      if (gen && gen.parentNode) gen.parentNode.appendChild(note);
+    }
+    syncCreateChrome();
+  }
+
+  function syncCreateChrome() {
+    var kind = document.documentElement.getAttribute("data-st-kind");
+    var sub = document.documentElement.getAttribute("data-st-sub");
+    var box = document.querySelector("#stGenView .st-promptbox");
+    var prompt = document.getElementById("stPrompt");
+    var templates = document.getElementById("nsfwTemplates");
+    var libBtn = document.getElementById("nsfwLibBtn");
+    var i2v = sub === "image_to_video";
+    if (templates) templates.hidden = !i2v;
+    if (libBtn) libBtn.hidden = !(kind === "image" || i2v);
+    if (box && prompt) {
+      if (kind === "image") {
+        box.setAttribute("data-label", "Describe your edit");
+        if (!prompt.value) prompt.placeholder = "Describe your edit…";
+      } else if (i2v) {
+        box.setAttribute("data-label", "Describe the motion");
+        if (!prompt.placeholder || prompt.placeholder.indexOf("Upload") === 0 || prompt.placeholder.indexOf("Describe") === 0) {
+          prompt.placeholder = "Upload a photo, pick a template, then describe the motion…";
+        }
+      }
+    }
+    var cap = document.getElementById("stStartCap");
+    if (cap && i2v) cap.textContent = "Upload photo";
+  }
+
   function boot() {
     ageGate();
+    ensureLibrary();
+    ensureCreateChrome();
     Object.keys(PRESETS).forEach(function(id) { fillPrompt(id, PRESETS[id]); });
     fillSelect("phePreset", document.getElementById("pheForm"));
     fillSelect("vdePreset", document.getElementById("stVideoEnhanceView"));
@@ -157,6 +327,7 @@
       fillSelect("vdePreset", document.getElementById("stVideoEnhanceView"));
       fillSelect("lsLang", document.getElementById("lsForm"));
       mobileImageToVideo();
+      ensureCreateChrome();
       if (++tries > 20) clearInterval(timer);
     }, 400);
     var lastKind = document.documentElement.getAttribute("data-st-kind");
@@ -167,7 +338,8 @@
         clearCarriedPreset();
       }
       mobileImageToVideo();
-    }).observe(document.documentElement, { attributes: true, attributeFilter: [ "data-st-kind" ] });
+      syncCreateChrome();
+    }).observe(document.documentElement, { attributes: true, attributeFilter: [ "data-st-kind", "data-st-sub" ] });
   }
 
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
