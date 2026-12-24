@@ -368,7 +368,8 @@ function stRefreshAllPending() {
 
 function openLightbox(url, mode, item) {
   var body = document.getElementById("stLightboxBody");
-  body.innerHTML = mode === "video" ? '<video src="' + url + '" controls autoplay playsinline></video>' : '<img src="' + url + '"/>';
+  var safe = safeMediaUrl(url);
+  body.innerHTML = mode === "video" ? '<video src="' + safe + '" controls autoplay playsinline></video>' : '<img src="' + safe + '"/>';
   if (item && item.trace_id) {
     var info = document.createElement("div");
     info.className = "studio-lightbox-info";
@@ -769,6 +770,15 @@ function escapeHtml(s) {
   var d = document.createElement("div");
   d.textContent = s;
   return d.innerHTML.replace(/"/g, "&quot;");
+}
+
+function safeMediaUrl(url) {
+  var s = String(url == null ? "" : url);
+  if (!s || /[\u0000-\u001f\u007f"'<>\\]/.test(s)) return "";
+  if (s.charAt(0) === "/" && s.charAt(1) !== "/") return escapeHtml(s);
+  if (/^(https?:|blob:)/i.test(s)) return escapeHtml(s);
+  if (/^data:(image|audio|video)\//i.test(s)) return escapeHtml(s);
+  return "";
 }
 
 var ST_PAID_SENT = {};

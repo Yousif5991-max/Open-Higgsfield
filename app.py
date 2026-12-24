@@ -101,12 +101,23 @@ async def guard(request: Request, call_next):
         return error(403, "Forbidden host")
     origin = request.headers.get("origin")
     # Published apps sit behind a proxy: Host is the provider address, Origin is the public URL.
-    allowed_hosts = {host}
-    forwarded = request.headers.get("x-forwarded-host")
-    if forwarded:
-        allowed_hosts.add(forwarded.split(",")[0].strip())
-    if request.method not in ("GET", "HEAD") and origin and urlparse(origin).netloc not in allowed_hosts:
-        return error(403, "Cross-origin request refused")
+    # Browsers send Sec-Fetch-Site, so a write from this app's own pages is same-origin even then.
+    if request.method not in ("GET", "HEAD", "OPTIONS"):
+        site = request.headers.get("sec-fetch-site", "")
+        if site:
+            if site not in ("same-origin", "none"):
+                return error(403, "Cross-origin request refused")
+        elif origin:
+            allowed_hosts = {host}
+            forwarded = request.headers.get("x-forwarded-host")
+            if forwarded:
+                allowed_hosts.add(forwarded.split(",")[0].strip())
+            if LOOPBACK and urlparse(origin).netloc not in allowed_hosts:
+                return error(403, "Cross-origin request refused")
+            if not LOOPBACK and urlparse(origin).scheme not in ("http", "https"):
+                return error(403, "Cross-origin request refused")
+        elif not LOOPBACK:
+            return error(403, "Cross-origin request refused")
     if hosted.HOSTED:
         # whose library this is; a visitor without a key sees an empty one and cannot save anything
         key = cookie_key(request.cookies)
@@ -192,7 +203,7 @@ def _looks_nsfw(model: dict) -> bool:
 async def catalog(request: Request, kind: str = "video", local: bool = False, nsfw: bool = False):
     models = current(request)[0].catalog(kind)
     # only the create page asks for local models: the studios' pickers cannot run them
-    models = localgen.add_to_catalog(models, kind) if local and not hosted.HOSTED else models
+    models = localgen.add_to_catalog(models, kind) if local and not hosted.HOSTED and os.environ.get("NODE_ENV") != "production" else models
     if nsfw:
         models = _nsfw_only(models)
     return {"models": models}
@@ -200,14 +211,14 @@ async def catalog(request: Request, kind: str = "video", local: bool = False, ns
 
 @app.get("/studio/api/local/models/{name}")
 async def local_model(name: str):
-    if hosted.HOSTED or f"local/{name}" not in localgen.MODELS:
+    if hosted.HOSTED or os.environ.get("NODE_ENV") == "production" or f"local/{name}" not in localgen.MODELS:
         return error(404, "No such local model")
     return localgen.status(f"local/{name}")
 
 
 @app.post("/studio/api/local/wan2gp")
 async def set_wan2gp(request: Request):
-    if hosted.HOSTED:
+    if hosted.HOSTED or os.environ.get("NODE_ENV") == "production":
         return error(404, "Wan2GP runs on your own computer: use the desktop app.")
     where = str((await json_body(request)).get("target") or "")
     await localgen.wan2gp.save(where)
@@ -216,13 +227,15 @@ async def set_wan2gp(request: Request):
 
 @app.post("/studio/api/local/engine/install")
 async def install_local_engine():
+    if hosted.HOSTED or os.environ.get("NODE_ENV") == "production":
+        return error(404, "Local models run on your own computer: use the desktop app.")
     localgen.start_engine_install()
     return localgen.engine_status()
 
 
 @app.post("/studio/api/local/models/{name}/download")
 async def download_local_model(name: str):
-    if hosted.HOSTED:
+    if hosted.HOSTED or os.environ.get("NODE_ENV") == "production":
         return error(404, "No such local model")
     localgen.start_download(f"local/{name}")
     return localgen.status(f"local/{name}")
@@ -341,6 +354,8 @@ async def generate_image(request: Request):
 
 async def make_image(provider: Provider, key: str, body: dict):
     local = localgen.is_local(body.get("model"))
+    if local and (hosted.HOSTED or os.environ.get("NODE_ENV") == "production"):
+        return error(404, "Local models run on your own computer: use the desktop app.")
     if not local and not key:
         return key_required()
     creation = library.add_creation(provider=localgen.PROVIDER_ID if local else provider.id, mode="images", body=body,
@@ -492,6 +507,8 @@ def local_video_status(job_id: str):
 async def generate_video(request: Request):
     body = await json_body(request)
     if localgen.is_local(body.get("model")):
+        if hosted.HOSTED or os.environ.get("NODE_ENV") == "production":
+            return error(404, "Local models run on your own computer: use the desktop app.")
         return start_local_video(body)
     provider, key = current(request)
     if not key:

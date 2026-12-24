@@ -12,7 +12,7 @@ function stOpenHistoryPicker() {
       var url = it.media_urls[0];
       var card = document.createElement("div");
       card.className = "el-card";
-      card.innerHTML = '<div class="thumb"><img src="' + url + '" loading="lazy"/></div>';
+      card.innerHTML = '<div class="thumb"><img src="' + safeMediaUrl(url) + '" loading="lazy"/></div>';
       card.onclick = function() {
         elAddHistoryImage(url);
         stCloseHistoryPicker();
@@ -64,7 +64,7 @@ function stPromptInput(ta) {
   var html = "";
   if (tags.length) {
     html += '<div class="sec">References</div>' + tags.map(function(t) {
-      var thumb = t.kind === "image" ? '<img src="' + t.ref.url + '"/>' : '<span class="ico">' + (t.kind === "video" ? "▶" : "♪") + "</span>";
+      var thumb = t.kind === "image" ? '<img src="' + safeMediaUrl(t.ref.url) + '"/>' : '<span class="ico">' + (t.kind === "video" ? "▶" : "♪") + "</span>";
       return '<div class="row" onclick="stPickRefTag(\'' + t.tag + "')\">" + thumb + "<span>@" + t.tag + (t.ref.label ? ' <span style="color:var(--text-faint)">· ' + escapeHtml(t.ref.label) + "</span>" : "") + "</span></div>";
     }).join("");
   }
@@ -76,7 +76,7 @@ function stPromptInput(ta) {
   } else {
     html += '<div class="sec">Elements</div>' + matches.map(function(el) {
       var thumb = (el.image_urls || [])[0] || el.video_url || "";
-      return '<div class="row" onclick="stPickMention(\'' + el.id + "')\">" + (thumb ? '<img src="' + thumb + '"/>' : "") + "<span>" + escapeHtml(el.name) + "</span></div>";
+      return '<div class="row" onclick="stPickMention(\'' + escapeHtml(String(el.id).replace(/[^a-zA-Z0-9_-]/g, "")) + "')\">" + (thumb ? '<img src="' + safeMediaUrl(thumb) + '"/>' : "") + "<span>" + escapeHtml(el.name) + "</span></div>";
     }).join("") + '<div class="empty">This element already exists in the Library. Type its name to select it.</div>';
   }
   pop.innerHTML = html;

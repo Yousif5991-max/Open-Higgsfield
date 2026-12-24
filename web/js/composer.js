@@ -1674,7 +1674,8 @@ function stAddRefEntry(url, kind, label, filename) {
   var box = document.getElementById("stRefs");
   var el = document.createElement("div");
   el.className = "studio-ref" + (kind === "audio" ? " audio" : "");
-  var media = kind === "video" ? '<video src="' + url + '" muted></video>' : kind === "audio" ? '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>' + (filename ? '<div class="nm" title="' + escapeHtml(filename) + '">' + escapeHtml(filename) + "</div>" : "") : '<img src="' + url + '"/>';
+  var safe = safeMediaUrl(url);
+  var media = kind === "video" ? '<video src="' + safe + '" muted></video>' : kind === "audio" ? '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>' + (filename ? '<div class="nm" title="' + escapeHtml(filename) + '">' + escapeHtml(filename) + "</div>" : "") : '<img src="' + safe + '"/>';
   el.innerHTML = media + (label ? '<div class="el-src-badge" title="' + "From Element: {name}".replace("{name}", escapeHtml(label)) + '">@' + escapeHtml(label) + "</div>" : "") + '<div class="ref-idx"></div><div class="ref-busy"><div class="spin"></div></div><div class="rm">×</div>';
   ref.el = el;
   var vid = el.querySelector("video");
@@ -2400,7 +2401,7 @@ function stAddEndRefEntry(url) {
   var box = document.getElementById("stRefs");
   var el = document.createElement("div");
   el.className = "studio-ref studio-end-ref";
-  el.innerHTML = '<img src="' + url + '"/><div class="ref-idx">End frame</div><div class="rm">×</div>';
+  el.innerHTML = '<img src="' + safeMediaUrl(url) + '"/><div class="ref-idx">End frame</div><div class="rm">×</div>';
   el.querySelector(".rm").onclick = function() {
     ST.endRef = null;
     el.remove();

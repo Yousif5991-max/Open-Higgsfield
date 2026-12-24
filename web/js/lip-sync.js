@@ -457,7 +457,7 @@ function plsSetPhotoTab(tab) {
 function plsRenderVideoStrip(strip) {
   var items = PLS.myVideos || [];
   strip.innerHTML = items.length ? items.map(function(v, i) {
-    return '<div class="pls-photo-thumb' + (v.url === PLS.videoUrl ? " sel" : "") + '" data-i="' + i + '"><video src="' + v.url + '#t=0.1" preload="metadata" muted></video></div>';
+    return '<div class="pls-photo-thumb' + (v.url === PLS.videoUrl ? " sel" : "") + '" data-i="' + i + '"><video src="' + safeMediaUrl(v.url) + '#t=0.1" preload="metadata" muted></video></div>';
   }).join("") : '<div class="pls-photo-empty">No uploads yet.</div>';
   Array.prototype.forEach.call(strip.querySelectorAll(".pls-photo-thumb"), function(el) {
     el.onclick = function() {
@@ -486,7 +486,7 @@ function plsRenderPhotoStrip() {
     return;
   }
   strip.innerHTML = items.map(function(p, i) {
-    return '<div class="pls-photo-thumb' + (PLS.photoUrls.indexOf(p.url) >= 0 ? " sel" : "") + '" data-i="' + i + '">' + '<img src="' + p.url + '" loading="lazy"/>' + (p.label ? '<div class="cap">' + escapeHtml(p.label) + "</div>" : "") + "</div>";
+    return '<div class="pls-photo-thumb' + (PLS.photoUrls.indexOf(p.url) >= 0 ? " sel" : "") + '" data-i="' + i + '">' + '<img src="' + safeMediaUrl(p.url) + '" loading="lazy"/>' + (p.label ? '<div class="cap">' + escapeHtml(p.label) + "</div>" : "") + "</div>";
   }).join("");
   Array.prototype.forEach.call(strip.querySelectorAll(".pls-photo-thumb"), function(el) {
     el.onclick = function() {
@@ -587,13 +587,13 @@ function plsRenderStyles() {
   var current = PLS.styles.filter(function(s) {
     return s.id === PLS.styleId;
   })[0] || PLS.styles[0];
-  var thumb = current.thumb_url ? '<img src="' + current.thumb_url + '" loading="lazy"/>' : "";
+  var thumb = current.thumb_url ? '<img src="' + safeMediaUrl(current.thumb_url) + '" loading="lazy"/>' : "";
   summary.innerHTML = thumb + '<div class="lbl">' + escapeHtml(plsLbl("song", current)) + "</div>" + '<div class="more"><span>More</span><span class="chev">&#8250;</span></div>';
   summary.onclick = function() {
     plsOpenSongModal();
   };
   grid.innerHTML = PLS.styles.map(function(s, i) {
-    var thumb = s.thumb_url ? '<img src="' + s.thumb_url + '" loading="lazy"/>' : "";
+    var thumb = s.thumb_url ? '<img src="' + safeMediaUrl(s.thumb_url) + '" loading="lazy"/>' : "";
     var play = s.preview_url ? '<div class="play" data-i="' + i + '" title="Preview">&#9658;</div>' : "";
     return '<div class="pls-style-tile' + (s.id === PLS.styleId ? " sel" : "") + '" data-id="' + s.id + '">' + thumb + play + '<div class="lbl">' + escapeHtml(plsLbl("song", s)) + "</div></div>";
   }).join("");
@@ -635,7 +635,7 @@ function plsRenderSongModalGrid() {
   }
   grid.innerHTML = list.map(function(s) {
     var i = PLS.styles.indexOf(s);
-    var thumb = s.thumb_url ? '<img src="' + s.thumb_url + '" loading="lazy"/>' : "";
+    var thumb = s.thumb_url ? '<img src="' + safeMediaUrl(s.thumb_url) + '" loading="lazy"/>' : "";
     var play = s.preview_url ? '<div class="pls-modal-tile-play" data-i="' + i + '" title="Preview">&#9658;</div>' : "";
     return '<div class="pls-modal-tile' + (s.id === PLS.modalStyleId ? " sel" : "") + '" data-id="' + s.id + '">' + '<div class="pls-modal-thumb">' + thumb + "</div>" + '<div class="pls-modal-tile-row"><span class="pls-modal-tile-lbl">' + escapeHtml(plsLbl("song", s)) + "</span>" + play + "</div>" + "</div>";
   }).join("");

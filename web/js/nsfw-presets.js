@@ -101,6 +101,7 @@
     field.setAttribute("data-presets", "1");
     var row = document.createElement("div");
     row.className = "nsfw-presets";
+    if (id === "stPrompt") row.id = "nsfwPromptPresets";
     row.setAttribute("aria-label", "Presets");
     items.forEach(function(item) {
       row.appendChild(chip(item[0], function() {
@@ -267,7 +268,7 @@
         row.appendChild(chip(item[0], function() { applyPrompt(item[1]); }));
       });
       grid.appendChild(row);
-      box.parentNode.insertBefore(grid, box);
+      box.insertBefore(grid, prompt);
     }
     if (!document.getElementById("nsfwRights")) {
       var note = document.createElement("p");
@@ -289,6 +290,8 @@
     var libBtn = document.getElementById("nsfwLibBtn");
     var i2v = sub === "image_to_video";
     if (templates) templates.hidden = !i2v;
+    var promptPresets = document.getElementById("nsfwPromptPresets");
+    if (promptPresets) promptPresets.hidden = i2v;
     if (libBtn) libBtn.hidden = !(kind === "image" || i2v);
     if (box && prompt) {
       if (kind === "image") {
